@@ -23,12 +23,29 @@ export class AuthService implements OnModuleInit {
 
   private async ensureSeedAdmin() {
     const db = await this.storage.ensureReady()
-    if (db.admins.length > 0) return
-
     const email = (this.config.get<string>('ADMIN_EMAIL') || 'admin@deepkala.art').trim().toLowerCase()
     const name = (this.config.get<string>('ADMIN_NAME') || 'Deepti Bhatnagar').trim()
     const configuredPassword = this.config.get<string>('ADMIN_PASSWORD')
+    const resetFlag = (this.config.get<string>('RESET_ADMIN_PASSWORD') || '').toLowerCase() === 'true'
     const isProd = this.config.get<string>('NODE_ENV') === 'production'
+
+    const existing = db.admins.find((a) => a.email.toLowerCase() === email)
+    if (existing) {
+      if (resetFlag && configuredPassword) {
+        const nextHash = await bcrypt.hash(configuredPassword, 10)
+        this.storage.update((state) => {
+          const target = state.admins.find((a) => a.email.toLowerCase() === email)
+          if (target) {
+            target.passwordHash = nextHash
+            target.name = name
+          }
+        })
+        this.logger.warn(`Reset admin password for ${email} from ADMIN_PASSWORD env var. Remove RESET_ADMIN_PASSWORD after login.`)
+      }
+      return
+    }
+
+    if (db.admins.length > 0 && !configuredPassword) return
 
     if (isProd && !configuredPassword) {
       throw new Error('ADMIN_PASSWORD must be set in production to bootstrap the admin account.')
