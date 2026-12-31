@@ -7,7 +7,7 @@ const seedArtists: Omit<CMSArtist, 'active'>[] = [
     role: 'Handmade paintings & contemporary artist',
     city: 'Jaipur',
     years: 12,
-    image: '/images/art/artist-1.webp',
+    image: '/images/art/artist-1.jpg',
     cover: '/images/products/product-01.jpg',
     bio: 'Deepti grew up between her grandmother’s block-printing workshop and a stack of her father’s art books. Today she creates handmade paintings on archival paper from a sunlit studio in Jaipur, working slowly with natural pigments, ink and fine brushes.',
     philosophy: 'A painting should interrupt a room a little. I want colour to do the talking before the eye has time to think.',

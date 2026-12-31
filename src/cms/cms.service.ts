@@ -366,7 +366,7 @@ export class CmsService {
       role: input.role ?? 'Independent artist',
       city: input.city ?? 'Jaipur',
       years: Number(input.years) || 0,
-      image: input.image ?? '/images/art/artist-1.webp',
+      image: input.image ?? '/images/art/artist-1.jpg',
       cover: input.cover ?? '/images/products/product-01.jpg',
       bio: input.bio ?? '',
       philosophy: input.philosophy ?? '',
