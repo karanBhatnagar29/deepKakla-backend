@@ -42,16 +42,21 @@ export class StorageService implements OnModuleInit {
   private async loadFromMongo(): Promise<DatabaseSchema> {
     const now = new Date().toISOString()
 
-    let cmsDoc = await this.cmsModel.findById(CMS_SINGLETON_ID).lean().exec()
-    if (!cmsDoc) {
-      const seeded = structuredClone(DEFAULT_CMS_DATA)
+    const foundCms = await this.cmsModel.findById(CMS_SINGLETON_ID).lean().exec()
+    let cmsData: DatabaseSchema['cms']
+    let cmsUpdatedAt: string
+    if (!foundCms) {
+      cmsData = structuredClone(DEFAULT_CMS_DATA)
+      cmsUpdatedAt = now
       await this.cmsModel.replaceOne(
         { _id: CMS_SINGLETON_ID },
-        { _id: CMS_SINGLETON_ID, data: seeded, updatedAt: now },
+        { _id: CMS_SINGLETON_ID, data: cmsData, updatedAt: cmsUpdatedAt },
         { upsert: true },
       )
-      cmsDoc = { _id: CMS_SINGLETON_ID, data: seeded, updatedAt: now } as unknown as CmsDoc
       this.logger.log('Seeded default DeepKala CMS document into MongoDB.')
+    } else {
+      cmsData = (foundCms.data ?? structuredClone(DEFAULT_CMS_DATA)) as DatabaseSchema['cms']
+      cmsUpdatedAt = foundCms.updatedAt ?? now
     }
 
     const [admins, inquiries, commissions] = await Promise.all([
@@ -62,9 +67,9 @@ export class StorageService implements OnModuleInit {
 
     this.cache = {
       version: 1,
-      updatedAt: cmsDoc.updatedAt ?? now,
+      updatedAt: cmsUpdatedAt,
       admins: admins.map(({ _id, ...rest }) => rest) as unknown as DatabaseSchema['admins'],
-      cms: (cmsDoc.data ?? structuredClone(DEFAULT_CMS_DATA)) as DatabaseSchema['cms'],
+      cms: cmsData,
       inquiries: inquiries.map(({ _id, ...rest }) => rest) as unknown as DatabaseSchema['inquiries'],
       commissions: commissions.map(({ _id, ...rest }) => rest) as unknown as DatabaseSchema['commissions'],
     }
