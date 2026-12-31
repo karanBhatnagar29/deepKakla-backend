@@ -278,3 +278,37 @@ export const OrderSchema = new Schema<OrderDoc>(
   },
   { collection: 'deepkala_orders', versionKey: false },
 )
+
+export interface ReviewDoc extends Document {
+  id: string
+  productSlug: string
+  userId: string
+  orderId: string
+  orderNumber: string
+  name: string
+  city: string
+  rating: number
+  title: string
+  body: string
+  verified: boolean
+  createdAt: string
+}
+
+export const ReviewSchema = new Schema<ReviewDoc>(
+  {
+    id: { type: String, required: true, unique: true, index: true },
+    productSlug: { type: String, required: true, index: true },
+    userId: { type: String, required: true, index: true },
+    orderId: { type: String, required: true },
+    orderNumber: { type: String, required: true },
+    name: { type: String, required: true },
+    city: { type: String, default: '' },
+    rating: { type: Number, required: true, min: 1, max: 5 },
+    title: { type: String, required: true },
+    body: { type: String, required: true },
+    verified: { type: Boolean, default: true },
+    createdAt: { type: String, required: true, index: true },
+  },
+  { collection: 'deepkala_reviews', versionKey: false },
+)
+ReviewSchema.index({ userId: 1, productSlug: 1 }, { unique: true })

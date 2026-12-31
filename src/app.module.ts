@@ -6,6 +6,7 @@ import { AuthModule } from './auth/auth.module'
 import { CmsModule } from './cms/cms.module'
 import { HealthController } from './health/health.controller'
 import { OrdersModule } from './orders/orders.module'
+import { ReviewsModule } from './reviews/reviews.module'
 import { StorageModule } from './storage/storage.module'
 import { UploadsController } from './uploads/uploads.controller'
 import { UsersModule } from './users/users.module'
@@ -37,6 +38,7 @@ import { UsersModule } from './users/users.module'
     CmsModule,
     UsersModule,
     OrdersModule,
+    ReviewsModule,
   ],
   controllers: [HealthController, UploadsController],
 })

@@ -8,6 +8,7 @@ import {
   InquirySchema,
   MediaSchema,
   OrderSchema,
+  ReviewSchema,
   UserSchema,
 } from './schemas'
 import { StorageService } from './storage.service'
@@ -23,6 +24,7 @@ import { StorageService } from './storage.service'
       { name: 'Media', schema: MediaSchema },
       { name: 'User', schema: UserSchema },
       { name: 'Order', schema: OrderSchema },
+      { name: 'Review', schema: ReviewSchema },
     ]),
   ],
   providers: [StorageService],
