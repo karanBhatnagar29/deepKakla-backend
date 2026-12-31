@@ -207,6 +207,24 @@ export class OrdersService {
     return { items, subtotal, discount, couponCode, shipping, tax, total }
   }
 
+  private decrementStockForOrder(items: OrderItemRecord[], orderNumber: string): void {
+    this.storage.update((db) => {
+      db.cms.products = db.cms.products.map((p) => {
+        const line = items.find((i) => i.productId === p.id || i.slug === p.slug)
+        if (!line) return p
+        const nextStock = Math.max(0, (Number(p.stock) || 0) - line.quantity)
+        const nextSold = (Number(p.sold) || 0) + line.quantity
+        return {
+          ...p,
+          stock: nextStock,
+          sold: nextSold,
+          inStock: nextStock > 0 ? p.inStock : false,
+        }
+      })
+    })
+    this.logger.log(`Updated stock for order ${orderNumber}.`)
+  }
+
   async createRazorpayOrder(userId: string, dto: CreateOrderDto) {
     const user = await this.userModel.findOne({ id: userId }).lean().exec()
     if (!user) throw new NotFoundException('Account not found.')
@@ -337,6 +355,7 @@ export class OrdersService {
       ]
       order.updatedAt = now
       await order.save()
+      this.decrementStockForOrder(order.items, order.orderNumber)
     }
 
     return toOrderResponse(order.toObject() as unknown as Record<string, unknown>)
@@ -388,6 +407,7 @@ export class OrdersService {
       ]
       order.updatedAt = now
       await order.save()
+      this.decrementStockForOrder(order.items, order.orderNumber)
       this.logger.log(`Webhook marked order ${order.orderNumber} as paid.`)
     } else if (event === 'payment.failed' && order.paymentStatus === 'pending') {
       order.paymentStatus = 'failed'
@@ -460,6 +480,7 @@ export class OrdersService {
       updatedAt: now,
     })
 
+    this.decrementStockForOrder(computed.items, doc.orderNumber)
     return toOrderResponse(doc.toObject() as unknown as Record<string, unknown>)
   }
 
