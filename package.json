@@ -5,7 +5,7 @@
   "description": "NestJS backend API for DeepKala handmade art storefront and Studio Admin",
   "scripts": {
     "build": "nest build",
-    "start": "nest start",
+    "start": "node dist/main",
     "start:dev": "nest start --watch",
     "start:prod": "node dist/main",
     "typecheck": "tsc --noEmit"
