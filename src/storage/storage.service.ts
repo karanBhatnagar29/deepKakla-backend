@@ -4,7 +4,7 @@ import type { Model } from 'mongoose'
 
 import type { DatabaseSchema } from '../cms/cms.types'
 import { DEFAULT_CMS_DATA } from '../seed/default-cms'
-import type { AdminDoc, CmsDoc, CommissionDoc, InquiryDoc, MediaDoc } from './schemas'
+import type { AdminDoc, CmsDoc, CommissionDoc, InquiryDoc, MediaDoc, ReviewDoc } from './schemas'
 
 const CMS_SINGLETON_ID = 'singleton'
 
@@ -26,6 +26,7 @@ export class StorageService implements OnModuleInit {
     @InjectModel('Inquiry') private readonly inquiryModel: Model<InquiryDoc>,
     @InjectModel('Commission') private readonly commissionModel: Model<CommissionDoc>,
     @InjectModel('Media') private readonly mediaModel: Model<MediaDoc>,
+    @InjectModel('Review') private readonly reviewModel: Model<ReviewDoc>,
   ) {}
 
   async onModuleInit() {
@@ -59,11 +60,46 @@ export class StorageService implements OnModuleInit {
       cmsUpdatedAt = foundCms.updatedAt ?? now
     }
 
-    const [admins, inquiries, commissions] = await Promise.all([
+    const [admins, inquiries, commissions, verifiedReviews] = await Promise.all([
       this.adminModel.find().lean().exec(),
       this.inquiryModel.find().sort({ createdAt: -1 }).lean().exec(),
       this.commissionModel.find().sort({ createdAt: -1 }).lean().exec(),
+      this.reviewModel.find().lean().exec(),
     ])
+
+    // Reconcile product ratings & review counts strictly from real verified reviews in MongoDB
+    // (removes any old fake seeded ratings while preserving all manual product edits)
+    const ratingMap = new Map<string, { sum: number; count: number }>()
+    for (const r of verifiedReviews) {
+      const entry = ratingMap.get(r.productSlug) ?? { sum: 0, count: 0 }
+      entry.sum += Number(r.rating) || 0
+      entry.count += 1
+      ratingMap.set(r.productSlug, entry)
+    }
+
+    let ratingsChanged = false
+    cmsData.products = (cmsData.products ?? []).map((p) => {
+      const stats = ratingMap.get(p.slug)
+      const nextCount = stats ? stats.count : 0
+      const nextRating = stats ? Math.round((stats.sum / stats.count) * 10) / 10 : 0
+      if (p.rating !== nextRating || p.reviewCount !== nextCount) {
+        ratingsChanged = true
+        return { ...p, rating: nextRating, reviewCount: nextCount }
+      }
+      return p
+    })
+
+    if (ratingsChanged || (cmsData.reviews?.length ?? 0) > 0 || (cmsData.testimonials?.length ?? 0) > 0) {
+      cmsData.reviews = []
+      cmsData.testimonials = []
+      cmsUpdatedAt = now
+      await this.cmsModel.replaceOne(
+        { _id: CMS_SINGLETON_ID },
+        { _id: CMS_SINGLETON_ID, data: cmsData, updatedAt: cmsUpdatedAt },
+        { upsert: true },
+      )
+      this.logger.log('Cleared stale seeded reviews/ratings and reconciled strictly from deepkala_reviews.')
+    }
 
     this.cache = {
       version: 1,
