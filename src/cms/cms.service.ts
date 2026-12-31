@@ -364,7 +364,7 @@ export class CmsService {
       slug,
       name: input.name.trim(),
       role: input.role ?? 'Independent artist',
-      city: input.city ?? 'Jaipur',
+      city: input.city ?? 'Muddapur, Karnataka',
       years: Number(input.years) || 0,
       image: input.image ?? '/images/art/artist-1.jpg',
       cover: input.cover ?? '/images/products/product-01.jpg',

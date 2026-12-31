@@ -5,11 +5,11 @@ const seedArtists: Omit<CMSArtist, 'active'>[] = [
     slug: 'deepti-bhatnagar',
     name: 'Deepti Bhatnagar',
     role: 'Handmade paintings & contemporary artist',
-    city: 'Jaipur',
+    city: 'Muddapur, Karnataka',
     years: 12,
     image: '/images/art/artist-1.jpg',
     cover: '/images/products/product-01.jpg',
-    bio: 'Deepti grew up between her grandmother’s block-printing workshop and a stack of her father’s art books. Today she creates handmade paintings on archival paper from a sunlit studio in Jaipur, working slowly with natural pigments, ink and fine brushes.',
+    bio: 'Deepti grew up between her grandmother’s block-printing workshop and a stack of her father’s art books. Today she creates handmade paintings on archival paper from a sunlit studio in Muddapur, Karnataka, working slowly with natural pigments, ink and fine brushes.',
     philosophy: 'A painting should interrupt a room a little. I want colour to do the talking before the eye has time to think.',
     process:
       'Each work begins with a quiet pencil sketch from memory — a monsoon street, a temple courtyard, a bazaar at dusk — then layers of handmade pigment, gouache or watercolour are built up until every stroke holds its own light.',
@@ -115,7 +115,7 @@ const seedProducts: Omit<CMSProduct, 'active'>[] = [
     description:
       'A sunlit faceless figure crowned by a golden halo and blooming sunflowers against vivid cobalt blue.',
     story:
-      'Inspired by bright Jaipur mornings, Deepti layered saturated ochre and ultramarine to bring warmth to any blank corner.',
+      'Inspired by bright Muddapur mornings, Deepti layered saturated ochre and ultramarine to bring warmth to any blank corner.',
     dimensions: '6 × 8 in',
     weight: '0.25 kg',
     sizeSet: 'art',
@@ -632,7 +632,7 @@ export const DEFAULT_CMS_DATA: CMSData = {
     brandAccent: 'Kala',
     tagline: 'Handmade art for spaces with a soul',
     copyrightText: '© 2026 DeepKala Studios · Made with soul in India',
-    studioLocation: 'Jaipur, India',
+    studioLocation: 'Muddapur, Karnataka',
     studioHours: 'Mon–Sat · 10:00 – 19:00 IST',
     phoneDisplay: '+91 98297 60022',
     whatsappNumber: '919829760022',
