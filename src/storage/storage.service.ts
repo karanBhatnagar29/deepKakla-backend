@@ -63,10 +63,10 @@ export class StorageService implements OnModuleInit {
     this.cache = {
       version: 1,
       updatedAt: cmsDoc.updatedAt ?? now,
-      admins: admins.map(({ _id, ...rest }) => rest),
-      cms: cmsDoc.data ?? structuredClone(DEFAULT_CMS_DATA),
-      inquiries: inquiries.map(({ _id, ...rest }) => rest),
-      commissions: commissions.map(({ _id, ...rest }) => rest),
+      admins: admins.map(({ _id, ...rest }) => rest) as unknown as DatabaseSchema['admins'],
+      cms: (cmsDoc.data ?? structuredClone(DEFAULT_CMS_DATA)) as DatabaseSchema['cms'],
+      inquiries: inquiries.map(({ _id, ...rest }) => rest) as unknown as DatabaseSchema['inquiries'],
+      commissions: commissions.map(({ _id, ...rest }) => rest) as unknown as DatabaseSchema['commissions'],
     }
 
     this.logger.log(
@@ -92,20 +92,20 @@ export class StorageService implements OnModuleInit {
     const adminOps = snapshot.admins.map((a) => ({
       replaceOne: { filter: { id: a.id }, replacement: a, upsert: true },
     }))
-    if (adminOps.length) await this.adminModel.bulkWrite(adminOps)
+    if (adminOps.length) await this.adminModel.bulkWrite(adminOps as never)
 
     const inqIds = snapshot.inquiries.map((i) => i.id)
     const inqOps = snapshot.inquiries.map((i) => ({
       replaceOne: { filter: { id: i.id }, replacement: i, upsert: true },
     }))
-    if (inqOps.length) await this.inquiryModel.bulkWrite(inqOps)
+    if (inqOps.length) await this.inquiryModel.bulkWrite(inqOps as never)
     await this.inquiryModel.deleteMany(inqIds.length ? { id: { $nin: inqIds } } : {})
 
     const comIds = snapshot.commissions.map((c) => c.id)
     const comOps = snapshot.commissions.map((c) => ({
       replaceOne: { filter: { id: c.id }, replacement: c, upsert: true },
     }))
-    if (comOps.length) await this.commissionModel.bulkWrite(comOps)
+    if (comOps.length) await this.commissionModel.bulkWrite(comOps as never)
     await this.commissionModel.deleteMany(comIds.length ? { id: { $nin: comIds } } : {})
   }
 
