@@ -1,7 +1,15 @@
 import { Global, Module } from '@nestjs/common'
 import { MongooseModule } from '@nestjs/mongoose'
 
-import { AdminSchema, CmsSchema, CommissionSchema, InquirySchema, MediaSchema } from './schemas'
+import {
+  AdminSchema,
+  CmsSchema,
+  CommissionSchema,
+  InquirySchema,
+  MediaSchema,
+  OrderSchema,
+  UserSchema,
+} from './schemas'
 import { StorageService } from './storage.service'
 
 @Global()
@@ -13,6 +21,8 @@ import { StorageService } from './storage.service'
       { name: 'Inquiry', schema: InquirySchema },
       { name: 'Commission', schema: CommissionSchema },
       { name: 'Media', schema: MediaSchema },
+      { name: 'User', schema: UserSchema },
+      { name: 'Order', schema: OrderSchema },
     ]),
   ],
   providers: [StorageService],

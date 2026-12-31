@@ -6,7 +6,7 @@ export interface JwtPayload {
   sub: string
   email: string
   name: string
-  role: 'admin'
+  role: 'admin' | 'customer'
 }
 
 export interface AuthenticatedRequest extends Request {
@@ -29,10 +29,40 @@ export class JwtAuthGuard implements CanActivate {
     }
     try {
       const payload = await this.jwt.verifyAsync<JwtPayload>(token)
+      if (payload.role !== 'admin') {
+        throw new UnauthorizedException('Admin access required')
+      }
       request.user = payload
       return true
     } catch {
-      throw new UnauthorizedException('Invalid or expired token')
+      throw new UnauthorizedException('Invalid or expired admin token')
+    }
+  }
+}
+
+@Injectable()
+export class CustomerJwtAuthGuard implements CanActivate {
+  constructor(private readonly jwt: JwtService) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>()
+    const header = request.headers.authorization
+    if (!header || !header.startsWith('Bearer ')) {
+      throw new UnauthorizedException('Please sign in to continue')
+    }
+    const token = header.slice(7).trim()
+    if (!token) {
+      throw new UnauthorizedException('Empty Bearer token')
+    }
+    try {
+      const payload = await this.jwt.verifyAsync<JwtPayload>(token)
+      if (payload.role !== 'customer') {
+        throw new UnauthorizedException('Customer account required')
+      }
+      request.user = payload
+      return true
+    } catch {
+      throw new UnauthorizedException('Your session expired. Please sign in again.')
     }
   }
 }

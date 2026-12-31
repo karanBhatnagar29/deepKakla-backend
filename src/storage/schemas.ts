@@ -104,3 +104,177 @@ export const MediaSchema = new Schema<MediaDoc>(
   },
   { collection: 'deepkala_media', versionKey: false },
 )
+
+export interface UserAddressRecord {
+  id: string
+  label: string
+  name: string
+  phone: string
+  line1: string
+  line2: string
+  city: string
+  state: string
+  pincode: string
+  isDefault: boolean
+}
+
+export interface UserDoc extends Document {
+  id: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role: 'customer'
+  addresses: UserAddressRecord[]
+  createdAt: string
+  updatedAt: string
+}
+
+const UserAddressSchema = new Schema<UserAddressRecord>(
+  {
+    id: { type: String, required: true },
+    label: { type: String, required: true },
+    name: { type: String, required: true },
+    phone: { type: String, required: true },
+    line1: { type: String, required: true },
+    line2: { type: String, default: '' },
+    city: { type: String, required: true },
+    state: { type: String, required: true },
+    pincode: { type: String, required: true },
+    isDefault: { type: Boolean, default: false },
+  },
+  { _id: false },
+)
+
+export const UserSchema = new Schema<UserDoc>(
+  {
+    id: { type: String, required: true, unique: true, index: true },
+    name: { type: String, required: true, trim: true },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    phone: { type: String, required: true, trim: true },
+    passwordHash: { type: String, required: true },
+    role: { type: String, enum: ['customer'], default: 'customer' },
+    addresses: { type: [UserAddressSchema], default: [] },
+    createdAt: { type: String, required: true },
+    updatedAt: { type: String, required: true },
+  },
+  { collection: 'deepkala_users', versionKey: false },
+)
+
+export type OrderStatusType =
+  | 'awaiting_payment'
+  | 'processing'
+  | 'framing'
+  | 'shipped'
+  | 'delivered'
+  | 'cancelled'
+
+export type PaymentMethodType = 'razorpay' | 'cod'
+export type PaymentStatusType = 'pending' | 'paid' | 'failed' | 'refunded'
+
+export interface OrderItemRecord {
+  productId: string
+  name: string
+  slug: string
+  image: string
+  quantity: number
+  price: number
+  variant: string
+  personalisation?: string
+  giftWrap?: boolean
+}
+
+export interface OrderAddressSnapshot {
+  name: string
+  phone: string
+  email?: string
+  line1: string
+  line2?: string
+  city: string
+  state: string
+  pincode: string
+}
+
+export interface OrderTimelineRecord {
+  label: string
+  detail: string
+  done: boolean
+  date?: string
+}
+
+export interface OrderDoc extends Document {
+  id: string
+  orderNumber: string
+  userId: string
+  userName: string
+  userEmail: string
+  userPhone: string
+  status: OrderStatusType
+  paymentMethod: PaymentMethodType
+  paymentStatus: PaymentStatusType
+  razorpayOrderId?: string
+  razorpayPaymentId?: string
+  items: OrderItemRecord[]
+  subtotal: number
+  discount: number
+  couponCode?: string
+  shipping: number
+  tax: number
+  total: number
+  deliveryMethod: 'standard' | 'express' | 'white-glove'
+  shippingAddress: OrderAddressSnapshot
+  billingAddress?: OrderAddressSnapshot
+  courier?: string
+  trackingId?: string
+  eta?: string
+  timeline: OrderTimelineRecord[]
+  createdAt: string
+  updatedAt: string
+}
+
+export const OrderSchema = new Schema<OrderDoc>(
+  {
+    id: { type: String, required: true, unique: true, index: true },
+    orderNumber: { type: String, required: true, unique: true, index: true },
+    userId: { type: String, required: true, index: true },
+    userName: { type: String, required: true },
+    userEmail: { type: String, required: true },
+    userPhone: { type: String, required: true },
+    status: {
+      type: String,
+      enum: ['awaiting_payment', 'processing', 'framing', 'shipped', 'delivered', 'cancelled'],
+      default: 'awaiting_payment',
+      index: true,
+    },
+    paymentMethod: { type: String, enum: ['razorpay', 'cod'], required: true },
+    paymentStatus: {
+      type: String,
+      enum: ['pending', 'paid', 'failed', 'refunded'],
+      default: 'pending',
+      index: true,
+    },
+    razorpayOrderId: { type: String, index: true },
+    razorpayPaymentId: { type: String },
+    items: { type: [Schema.Types.Mixed] as never, required: true },
+    subtotal: { type: Number, required: true },
+    discount: { type: Number, default: 0 },
+    couponCode: { type: String },
+    shipping: { type: Number, default: 0 },
+    tax: { type: Number, default: 0 },
+    total: { type: Number, required: true },
+    deliveryMethod: {
+      type: String,
+      enum: ['standard', 'express', 'white-glove'],
+      default: 'standard',
+    },
+    shippingAddress: { type: Schema.Types.Mixed, required: true },
+    billingAddress: { type: Schema.Types.Mixed },
+    courier: { type: String },
+    trackingId: { type: String },
+    eta: { type: String },
+    timeline: { type: [Schema.Types.Mixed] as never, default: [] },
+    createdAt: { type: String, required: true, index: true },
+    updatedAt: { type: String, required: true },
+  },
+  { collection: 'deepkala_orders', versionKey: false },
+)

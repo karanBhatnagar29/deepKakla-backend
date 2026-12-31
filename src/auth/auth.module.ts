@@ -5,7 +5,7 @@ import { randomBytes } from 'node:crypto'
 
 import { AuthController } from './auth.controller'
 import { AuthService } from './auth.service'
-import { JwtAuthGuard } from './jwt-auth.guard'
+import { CustomerJwtAuthGuard, JwtAuthGuard } from './jwt-auth.guard'
 
 const logger = new Logger('AuthModule')
 
@@ -32,7 +32,7 @@ const logger = new Logger('AuthModule')
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtAuthGuard],
-  exports: [AuthService, JwtAuthGuard, JwtModule],
+  providers: [AuthService, JwtAuthGuard, CustomerJwtAuthGuard],
+  exports: [AuthService, JwtAuthGuard, CustomerJwtAuthGuard, JwtModule],
 })
 export class AuthModule {}

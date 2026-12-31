@@ -19,8 +19,17 @@ async function bootstrap() {
     }),
   )
 
-  // Allow up to 8 MB JSON body for base64 image uploads
-  app.use(json({ limit: '8mb' }))
+  // Allow up to 8 MB JSON body for base64 image uploads & preserve rawBody for Razorpay webhook HMAC verification
+  app.use(
+    json({
+      limit: '8mb',
+      verify: (req: Express.Request & { rawBody?: Buffer }, _res, buf) => {
+        if (buf?.length) {
+          req.rawBody = Buffer.from(buf)
+        }
+      },
+    }),
+  )
   app.use(urlencoded({ extended: true, limit: '8mb' }))
 
   // CORS
@@ -33,7 +42,7 @@ async function bootstrap() {
     origin: origins.length === 1 && origins[0] === '*' ? true : origins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Razorpay-Signature'],
   })
 
   // Global validation pipe
